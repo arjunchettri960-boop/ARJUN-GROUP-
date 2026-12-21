@@ -96,18 +96,25 @@ body:not(.ag-authenticated)>header,body:not(.ag-authenticated)>.layout{display:n
       gate.style.display = 'grid';
       return;
     }
-    const { data: profile, error } = await client
-      .from('profiles').select('full_name,role,is_active').eq('id', session.user.id).maybeSingle();
-    if (error || !profile || profile.role !== 'admin' || profile.is_active !== true) {
-      await client.auth.signOut();
+    // Verify against both role sources. The current schema has profiles and user_roles.
+    const [{ data: profile, error: profileError }, { data: roleRow, error: roleError }] = await Promise.all([
+      client.from('profiles').select('full_name,role,is_active').eq('id', session.user.id).maybeSingle(),
+      client.from('user_roles').select('role').eq('user_id', session.user.id).maybeSingle()
+    ]);
+    const profileAdmin = !profileError && profile && profile.role === 'admin' && profile.is_active === true;
+    const roleAdmin = !roleError && roleRow && roleRow.role === 'admin';
+    if (!profileAdmin && !roleAdmin) {
       document.body.classList.remove('ag-authenticated');
       gate.style.display = 'grid';
-      setMessage('यो अकाउन्टलाई Admin अनुमति छैन।');
+      const detail = profileError?.message || roleError?.message || 'profiles र user_roles मा admin भूमिका भेटिएन';
+      setMessage('Admin अनुमति जाँच भएन: ' + detail);
+      await client.auth.signOut();
       return;
     }
-    document.getElementById('agAdminName').textContent = profile.full_name || 'Admin';
+    document.getElementById('agAdminName').textContent = profile?.full_name || 'Admin';
     gate.style.display = 'none';
     document.body.classList.add('ag-authenticated');
+    if (typeof window.initAgCloud === 'function') await window.initAgCloud();
   }
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -169,7 +176,7 @@ async function save(){
   });
   return agCloudSaving;
 }
-async function initAgCloud(){
+window.initAgCloud = async function initAgCloud(){
   const note=$('agCloudStatus');
   try{
     const {data:{session}}=await window.agSupabase.auth.getSession();
@@ -194,7 +201,7 @@ async function initAgCloud(){
     agCloudReady=true;
     for(const k of keys) localStorage.setItem('ag_'+k,JSON.stringify(k==='entries'?entries:k==='parties'?parties:k==='collections'?collections:k==='vouchers'?vouchers:receipts));
     render();
-    if(note) note.textContent='☁ Cloud Database जोडियो';
+    if(note) note.textContent='☁ Cloud Database जोडियो (Admin)';
   }catch(err){
     if(note) note.textContent='Cloud Database समस्या: '+(err.message||'जडान भएन');
     console.error('ARJUN GROUP cloud init:',err);
