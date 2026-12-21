@@ -17,12 +17,36 @@ main{padding:25px;max-width:1600px;width:100%;margin:auto}.page{display:none}.pa
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;color:#dcecff;font-weight:600;font-size:12px;margin:8px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #28618c;border-radius:7px;background:#06182c;color:#f2f8ff}input:focus,select:focus,textarea:focus{outline:2px solid #168df0}.primary{padding:10px 16px;border-radius:7px;cursor:pointer;margin-top:14px}.secondary{margin-top:10px}.notice{color:#ffedb4;background:#392c0d;border:1px solid #9b7823;padding:11px;border-radius:8px;margin-top:14px;font-size:12px}.metricline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #153c5c}.metricline:last-child{border:0}.empty{color:#7896b2;text-align:center;padding:20px}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:720px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:7px}.group{display:none}.nav{white-space:nowrap;width:auto;min-width:max-content}.cards{grid-template-columns:repeat(2,1fr)}main{padding:14px}.admin .who{display:none}.grid{grid-template-columns:1fr}.heading{align-items:flex-start;gap:10px;flex-direction:column}}
 .date-field{display:flex;gap:6px;align-items:center}.date-field input{flex:1;min-width:0}.calendar-btn{width:42px;height:40px;border:1px solid #3186bd;border-radius:8px;background:#087ee8;color:#fff;font-size:18px;cursor:pointer}.admin-actions{display:flex;gap:5px}.tiny{padding:5px 8px;border-radius:6px;border:1px solid #397ba5;background:#123b60;color:#eaf6ff;cursor:pointer;font-size:11px}.tiny.delete{border-color:#a94b61;background:#54243a}.date-hint{font-size:10px;color:#8db8d9;margin-top:4px}
+
+#agLoginGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#164c7d 0,#091d35 43%,#040d19 100%)}
+#agLoginGate .login-card{width:min(420px,100%);padding:26px;border:1px solid #2386c5;border-radius:16px;background:linear-gradient(145deg,#0c2b4d,#071a30);box-shadow:0 18px 60px #0009}
+#agLoginGate h1{margin:0 0 6px;font-size:23px}#agLoginGate p{color:#a9c5de;margin:0 0 18px}
+#agLoginGate label{display:block;margin:12px 0 6px}#agLoginGate input{width:100%;padding:12px;border:1px solid #28618c;border-radius:8px;background:#06182c;color:#fff}
+#agLoginGate button{width:100%;padding:12px;margin-top:16px;border:1px solid #62caff;border-radius:8px;background:linear-gradient(110deg,#0870d4,#00a4ff);color:#fff;font-weight:700;cursor:pointer}
+#agLoginMessage{min-height:18px;margin-top:12px;color:#ffd28a;font-size:12px}
+body:not(.ag-authenticated)>header,body:not(.ag-authenticated)>.layout{display:none!important}
+#agSignOut{border:1px solid #397ba5;background:#123b60;color:#eaf6ff;padding:7px 10px;border-radius:7px;cursor:pointer}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/css/bootstrap-datepicker3.standalone.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/css/nepali-datepicker-themes.min.css">
 </head>
 <body>
-<header><div class="brand"><div class="logo">AG</div><div><b>ARJUN GROUP</b><small>ACCOUNTING & FINANCE MANAGEMENT</small></div></div><div class="admin"><span class="who">Admin</span><div class="avatar">A</div></div></header>
+
+<div id="agLoginGate">
+  <form class="login-card" id="agLoginForm">
+    <h1>ARJUN GROUP</h1>
+    <p>Admin Login · Accounting & Finance Management</p>
+    <label for="agLoginEmail">Admin Email</label>
+    <input id="agLoginEmail" type="email" autocomplete="username" required placeholder="Admin email">
+    <label for="agLoginPassword">Password</label>
+    <input id="agLoginPassword" type="password" autocomplete="current-password" required placeholder="Password">
+    <button id="agLoginButton" type="submit">Login</button>
+    <div id="agLoginMessage" role="status"></div>
+  </form>
+</div>
+
+<header><div class="brand"><div class="logo">AG</div><div><b>ARJUN GROUP</b><small>ACCOUNTING & FINANCE MANAGEMENT</small></div></div><div class="admin"><span class="who" id="agAdminName">Admin</span><div class="avatar">A</div><button id="agSignOut" type="button">Logout</button></div><span id="agCloudStatus" style="font-size:12px;color:#9ecfff">☁ Cloud जडान हुँदैछ...</span></header>
 <div class="layout"><aside>
 <div class="group">MAIN MENU</div>
 <button class="nav active" data-page="dashboard"><span>▦</span>Dashboard</button>
@@ -53,14 +77,129 @@ main{padding:25px;max-width:1600px;width:100%;margin:auto}.page{display:none}.pa
 <section id="users" class="page"><div class="heading"><div><h1>Users & Permissions</h1><p>प्रयोगकर्ता व्यवस्थापन</p></div></div><div class="panel"><b>Main Admin: Arjun</b><p class="muted">यो GitHub launch preview मा वास्तविक Login र Staff permission सुरक्षा लागू गरिएको छैन। त्यसका लागि सुरक्षित Backend चाहिन्छ।</p></div></section>
 <section id="backup" class="page"><div class="heading"><div><h1>Backup / Restore</h1><p>यो ब्राउजरको demo data सुरक्षित गर्नुहोस्</p></div></div><div class="panel"><button class="primary" id="backupBtn">Download JSON Backup</button><label>Restore JSON Backup</label><input type="file" id="restoreFile" accept=".json"></div></section>
 </main></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://ddfyejhrtpazraiprcom.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kEdlWXf-pSIIJM2Al28bAg_BgeMd_la";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.agSupabase = client;
+  const form = document.getElementById('agLoginForm');
+  const message = document.getElementById('agLoginMessage');
+  const button = document.getElementById('agLoginButton');
+  const gate = document.getElementById('agLoginGate');
+  const setMessage = (text) => { message.textContent = text; };
+  async function verifySession(session) {
+    if (!session) {
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+      return;
+    }
+    const { data: profile, error } = await client
+      .from('profiles').select('full_name,role,is_active').eq('id', session.user.id).maybeSingle();
+    if (error || !profile || profile.role !== 'admin' || profile.is_active !== true) {
+      await client.auth.signOut();
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+      setMessage('यो अकाउन्टलाई Admin अनुमति छैन।');
+      return;
+    }
+    document.getElementById('agAdminName').textContent = profile.full_name || 'Admin';
+    gate.style.display = 'none';
+    document.body.classList.add('ag-authenticated');
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+    setMessage('');
+    const email = document.getElementById('agLoginEmail').value.trim();
+    const password = document.getElementById('agLoginPassword').value;
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      setMessage('Login भएन: Email वा Password जाँच गर्नुहोस्।');
+      button.disabled = false;
+      button.textContent = 'Login';
+      return;
+    }
+    await verifySession(data.session);
+    button.disabled = false;
+    button.textContent = 'Login';
+  });
+  document.getElementById('agSignOut').addEventListener('click', async () => {
+    await client.auth.signOut();
+    document.body.classList.remove('ag-authenticated');
+    gate.style.display = 'grid';
+    form.reset();
+    setMessage('Logout भयो।');
+  });
+  client.auth.getSession().then(({data}) => verifySession(data.session));
+  client.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+    }
+  });
+})();
+</script>
+
 <script>
 const $=id=>document.getElementById(id), keys=['entries','parties','collections','vouchers','receipts'];
 const load=k=>{try{return JSON.parse(localStorage.getItem('ag_'+k)||'[]')}catch{return []}};
-if(localStorage.getItem('ag_clean_start_v3')!=='done'){['entries','parties','collections','vouchers','receipts'].forEach(k=>localStorage.removeItem('ag_'+k));localStorage.setItem('ag_clean_start_v3','done');}
 let entries=load('entries'),parties=load('parties'),collections=load('collections'),vouchers=load('vouchers'),receipts=load('receipts');
+let agCloudReady=false, agCloudSaving=Promise.resolve();
 const money=n=>'रु '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){const data={entries,parties,collections,vouchers,receipts};for(const k of keys)localStorage.setItem('ag_'+k,JSON.stringify(data[k]));render()}
+async function save(){
+  const data={entries,parties,collections,vouchers,receipts};
+  for(const k of keys)localStorage.setItem('ag_'+k,JSON.stringify(data[k]));
+  render();
+  if(!agCloudReady || !window.agSupabase) return;
+  agCloudSaving=agCloudSaving.then(async()=>{
+    const {data:{user},error:userError}=await window.agSupabase.auth.getUser();
+    if(userError || !user) throw new Error('Login आवश्यक छ।');
+    const row={setting_key:'app_state',setting_value:data,updated_by:user.id,updated_at:new Date().toISOString()};
+    const {error}=await window.agSupabase.from('accounting_settings').upsert(row,{onConflict:'setting_key'});
+    if(error) throw error;
+    let note=$('agCloudStatus'); if(note) note.textContent='☁ Cloud मा सुरक्षित भयो';
+  }).catch(err=>{
+    let note=$('agCloudStatus'); if(note) note.textContent='Cloud Save भएन: '+(err.message||'समस्या');
+    console.error('ARJUN GROUP cloud save:',err);
+  });
+  return agCloudSaving;
+}
+async function initAgCloud(){
+  const note=$('agCloudStatus');
+  try{
+    const {data:{session}}=await window.agSupabase.auth.getSession();
+    if(!session) return;
+    const {data:remote,error}=await window.agSupabase.from('accounting_settings').select('setting_value').eq('setting_key','app_state').maybeSingle();
+    if(error) throw error;
+    if(remote && remote.setting_value && typeof remote.setting_value==='object'){
+      for(const k of keys){
+        const v=remote.setting_value[k];
+        if(Array.isArray(v)){ if(k==='entries') entries=v; else if(k==='parties') parties=v; else if(k==='collections') collections=v; else if(k==='vouchers') vouchers=v; else if(k==='receipts') receipts=v; }
+      }
+    } else {
+      const localHasData=keys.some(k=>load(k).length>0);
+      if(localHasData){
+        const user=session.user;
+        const {error:insertError}=await window.agSupabase.from('accounting_settings').insert({
+          setting_key:'app_state',setting_value:{entries,parties,collections,vouchers,receipts},updated_by:user.id
+        });
+        if(insertError) throw insertError;
+      }
+    }
+    agCloudReady=true;
+    for(const k of keys) localStorage.setItem('ag_'+k,JSON.stringify(k==='entries'?entries:k==='parties'?parties:k==='collections'?collections:k==='vouchers'?vouchers:receipts));
+    render();
+    if(note) note.textContent='☁ Cloud Database जोडियो';
+  }catch(err){
+    if(note) note.textContent='Cloud Database समस्या: '+(err.message||'जडान भएन');
+    console.error('ARJUN GROUP cloud init:',err);
+  }
+}
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===id))}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.go)));
@@ -96,6 +235,7 @@ document.addEventListener('click',e=>{
 });
 
 render();
+initAgCloud();
 </script><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/js/nepali-datepicker.min.js"></script>
 <script>
