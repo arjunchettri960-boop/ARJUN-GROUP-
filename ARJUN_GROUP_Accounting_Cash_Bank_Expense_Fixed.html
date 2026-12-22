@@ -17,12 +17,36 @@ main{padding:25px;max-width:1600px;width:100%;margin:auto}.page{display:none}.pa
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;color:#dcecff;font-weight:600;font-size:12px;margin:8px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #28618c;border-radius:7px;background:#06182c;color:#f2f8ff}input:focus,select:focus,textarea:focus{outline:2px solid #168df0}.primary{padding:10px 16px;border-radius:7px;cursor:pointer;margin-top:14px}.secondary{margin-top:10px}.notice{color:#ffedb4;background:#392c0d;border:1px solid #9b7823;padding:11px;border-radius:8px;margin-top:14px;font-size:12px}.metricline{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #153c5c}.metricline:last-child{border:0}.empty{color:#7896b2;text-align:center;padding:20px}
 @media(max-width:1050px){.cards{grid-template-columns:repeat(3,1fr)}.columns{grid-template-columns:1fr}}@media(max-width:720px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;padding:7px}.group{display:none}.nav{white-space:nowrap;width:auto;min-width:max-content}.cards{grid-template-columns:repeat(2,1fr)}main{padding:14px}.admin .who{display:none}.grid{grid-template-columns:1fr}.heading{align-items:flex-start;gap:10px;flex-direction:column}}
 .date-field{display:flex;gap:6px;align-items:center}.date-field input{flex:1;min-width:0}.calendar-btn{width:42px;height:40px;border:1px solid #3186bd;border-radius:8px;background:#087ee8;color:#fff;font-size:18px;cursor:pointer}.admin-actions{display:flex;gap:5px}.tiny{padding:5px 8px;border-radius:6px;border:1px solid #397ba5;background:#123b60;color:#eaf6ff;cursor:pointer;font-size:11px}.tiny.delete{border-color:#a94b61;background:#54243a}.date-hint{font-size:10px;color:#8db8d9;margin-top:4px}
+
+#agLoginGate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% -20%,#164c7d 0,#091d35 43%,#040d19 100%)}
+#agLoginGate .login-card{width:min(420px,100%);padding:26px;border:1px solid #2386c5;border-radius:16px;background:linear-gradient(145deg,#0c2b4d,#071a30);box-shadow:0 18px 60px #0009}
+#agLoginGate h1{margin:0 0 6px;font-size:23px}#agLoginGate p{color:#a9c5de;margin:0 0 18px}
+#agLoginGate label{display:block;margin:12px 0 6px}#agLoginGate input{width:100%;padding:12px;border:1px solid #28618c;border-radius:8px;background:#06182c;color:#fff}
+#agLoginGate button{width:100%;padding:12px;margin-top:16px;border:1px solid #62caff;border-radius:8px;background:linear-gradient(110deg,#0870d4,#00a4ff);color:#fff;font-weight:700;cursor:pointer}
+#agLoginMessage{min-height:18px;margin-top:12px;color:#ffd28a;font-size:12px}
+body:not(.ag-authenticated)>header,body:not(.ag-authenticated)>.layout{display:none!important}
+#agSignOut{border:1px solid #397ba5;background:#123b60;color:#eaf6ff;padding:7px 10px;border-radius:7px;cursor:pointer}
+
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/css/bootstrap-datepicker3.standalone.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/css/nepali-datepicker-themes.min.css">
 </head>
 <body>
-<header><div class="brand"><div class="logo">AG</div><div><b>ARJUN GROUP</b><small>ACCOUNTING & FINANCE MANAGEMENT</small></div></div><div class="admin"><span class="who">Admin</span><div class="avatar">A</div></div></header>
+
+<div id="agLoginGate">
+  <form class="login-card" id="agLoginForm">
+    <h1>ARJUN GROUP</h1>
+    <p>Admin Login · Accounting & Finance Management</p>
+    <label for="agLoginEmail">Admin Email</label>
+    <input id="agLoginEmail" type="email" autocomplete="username" required placeholder="Admin email">
+    <label for="agLoginPassword">Password</label>
+    <input id="agLoginPassword" type="password" autocomplete="current-password" required placeholder="Password">
+    <button id="agLoginButton" type="submit">Login</button>
+    <div id="agLoginMessage" role="status"></div>
+  </form>
+</div>
+
+<header><div class="brand"><div class="logo">AG</div><div><b>ARJUN GROUP</b><small>ACCOUNTING & FINANCE MANAGEMENT</small></div></div><div class="admin"><span class="who" id="agAdminName">Admin</span><div class="avatar">A</div><button id="agSignOut" type="button">Logout</button></div><span id="agCloudStatus" style="font-size:12px;color:#9ecfff">☁ Cloud जडान हुँदैछ...</span></header>
 <div class="layout"><aside>
 <div class="group">MAIN MENU</div>
 <button class="nav active" data-page="dashboard"><span>▦</span>Dashboard</button>
@@ -39,33 +63,162 @@ main{padding:25px;max-width:1600px;width:100%;margin:auto}.page{display:none}.pa
 <main>
 <section id="dashboard" class="page active">
 <div class="heading"><div><h1>Dashboard</h1><p>तपाईंको कारोबारको आजको सारांश</p></div><div class="date">वि.सं. मिति: <span id="todayBS">२०८३ पौष ०२</span></div></div>
-<div class="cards"><div class="card cblue"><div class="label">आजको चेक</div><div class="value" id="mChecks">0</div><div class="hint">दर्ता भएका चेक</div></div><div class="card cgreen"><div class="label">आजको नगद</div><div class="value" id="mCash">रु ०</div><div class="hint">नगद कारोबार</div></div><div class="card cred"><div class="label">कुल कारोबार</div><div class="value" id="mTotal">रु ०</div><div class="hint">सबै Entry</div></div><div class="card cpurple"><div class="label">कुल Party</div><div class="value" id="mParties">0</div><div class="hint">दर्ता भएका पार्टी</div></div><div class="card cgold"><div class="label">बाँकी Slip</div><div class="value" id="mRemain">रु ०</div><div class="hint">संकलन हुन बाँकी</div></div></div>
-<div class="panel" style="margin:14px 0"><div class="panelhead"><h3>▣ दैनिक Cash & Bank स्थिति</h3><span class="muted">Opening balance र हालको मौज्दात</span></div>
-<form id="openingForm" class="grid" style="align-items:end"><div><label>Opening Cash (NPR)</label><input id="openingCashInput" type="number" min="0" step="1" placeholder="सुरुको हात नगद"></div><div><label>Opening Bank (NPR)</label><input id="openingBankInput" type="number" min="0" step="1" placeholder="सुरुको बैंक मौज्दात"></div><div><button class="primary" type="submit">Opening Balance सुरक्षित गर्नुहोस्</button></div></form>
-<div class="cards" style="margin:14px 0 0"><div class="card cblue"><div class="label">हाल हातमा नगद</div><div class="value" id="cashBalance">रु ०</div></div><div class="card cgreen"><div class="label">बैंक मौज्दात</div><div class="value" id="bankBalance">रु ०</div></div><div class="card cred"><div class="label">कुल खर्च</div><div class="value" id="expenseTotal">रु ०</div><div class="hint">दर्ता भएका वास्तविक खर्च र Payment</div></div></div></div>
+<div class="cards"><div class="card cblue"><div class="label">आजको चेक</div><div class="value" id="mChecks">0</div><div class="hint">दर्ता भएका चेक</div></div><div class="card cgreen"><div class="label">Cash in Counter</div><div class="value" id="mCash">रु ०</div><div class="hint">काउन्टरमा बाँकी वास्तविक नगद</div></div><div class="card cred"><div class="label">कुल कारोबार</div><div class="value" id="mTotal">रु ०</div><div class="hint">सबै Entry</div></div><div class="card cpurple"><div class="label">कुल Party</div><div class="value" id="mParties">0</div><div class="hint">दर्ता भएका पार्टी</div></div><div class="card cgold"><div class="label">बाँकी Slip</div><div class="value" id="mRemain">रु ०</div><div class="hint">संकलन हुन बाँकी</div></div></div>
 <div class="columns"><div class="stack"><div class="panel"><div class="panelhead"><h3>▤ हालका कारोबार</h3><span class="muted">Recent Transactions</span></div><div class="tablewrap"><table><thead><tr><th>मिति</th><th>प्रकार</th><th>नम्बर</th><th>पार्टी</th><th>रकम</th></tr></thead><tbody id="recent"></tbody></table></div></div><div class="panel"><div class="panelhead"><h3>▥ कारोबार सारांश</h3><span class="muted">Entry distribution</span></div><div class="bars" id="bars"></div></div></div>
 <div class="stack"><div class="panel"><div class="panelhead"><h3>⚡ Quick Actions</h3><span class="muted">छिटो काम</span></div><div class="quick"><button data-go="entry"><span>＋</span>नयाँ Entry</button><button data-go="parties"><span>♙</span>नयाँ Party</button><button data-go="bank"><span>▤</span>Bank Voucher</button><button data-go="reports"><span>▥</span>Reports</button></div></div><div class="panel"><h3>▣ कारोबार स्थिति</h3><div class="metricline"><span class="muted">कुल Entry</span><b id="sEntries">0</b></div><div class="metricline"><span class="muted">कुल Party</span><b id="sParties">0</b></div><div class="metricline"><span class="muted">बाँकी Slip</span><b id="sRemain">रु ०</b></div></div></div></div>
-<div class="panel" style="margin-top:14px"><div class="panelhead"><h3>हालका खर्चहरू</h3><span class="muted">पछिल्ला ६ खर्च</span></div><div class="tablewrap"><table><thead><tr><th>मिति</th><th>खर्चको प्रकार</th><th>खाता</th><th>विवरण</th><th>रकम</th></tr></thead><tbody id="dashboardExpenseRows"></tbody></table></div></div></section>
-<section id="entry" class="page"><div class="heading"><div><h1>Cash / Check Entry</h1><p>नयाँ कारोबार दर्ता गर्नुहोस्</p></div></div><div class="panel"><form id="entryForm"><div class="grid"><div><label>Entry Type</label><select id="type"><option>Cash</option><option>Check</option><option>Slip</option><option>QR</option></select></div><div><label>मिति (वि.सं.)</label><div class="date-field"><input id="date" class="bs-date" type="text" placeholder="२०८३-०९-०२" required><button type="button" class="calendar-btn" data-calendar="date">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Party Name</label><input id="party" required></div><div><label>Phone</label><input id="phone"></div><div><label>Address</label><input id="address"></div><div><label id="numLabel">Check Number</label><input id="number"></div><div id="issuerWrap" style="display:none"><label>Slip कसले काटेको हो?</label><input id="issuer"></div><div><label>Amount (NPR)</label><input id="amount" type="number" min="1" step="1" required></div><div><label>Remarks</label><input id="remarks"></div></div><button class="primary">Save Entry</button></form></div><div class="panel" style="margin-top:14px"><h3>Entry Records</h3><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Type</th><th>Number</th><th>Party</th><th>Amount</th></tr></thead><tbody id="entryRows"></tbody></table></div></div></section>
-<section id="slips" class="page"><div class="heading"><div><h1>Slip Records & Collection</h1><p>Slip उठेको र संकलन भएको रकम</p></div></div><div class="panel"><form id="collectionForm"><div class="grid"><div><label>Slip Number</label><input id="slipNo" required></div><div><label>Collection Date (BS)</label><div class="date-field"><input id="collectDate" class="bs-date" type="text" required placeholder="२०८३-०९-०२"><button type="button" class="calendar-btn" data-calendar="collectDate">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Received Amount (NPR)</label><input id="received" type="number" min="1" step="1" required></div><div><label>Received By</label><input id="receivedBy"></div></div><button class="primary">Save Collection</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Slip No.</th><th>Party</th><th>Issued</th><th>Received</th><th>Balance</th><th>Status</th><th>Admin</th></tr></thead><tbody id="slipRows"></tbody></table></div><h3 style="margin-top:16px">Collection History</h3><div class="tablewrap"><table><thead><tr><th>Slip No.</th><th>Date</th><th>Amount</th><th>Received By</th><th>Admin</th></tr></thead><tbody id="collectionRows"></tbody></table></div></div></section>
-<section id="parties" class="page"><div class="heading"><div><h1>Party Setup</h1><p>पार्टी विवरण राख्नुहोस्</p></div></div><div class="panel"><form id="partyForm"><div class="grid"><div><label>Party Name</label><input id="pname" required></div><div><label>Phone</label><input id="pphone"></div><div><label>Address</label><input id="paddress"></div><div><label>Opening Balance (NPR)</label><input id="opening" type="number" min="0" step="1" value="0"></div></div><button class="primary">Save Party</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Party</th><th>Phone</th><th>Address</th><th>Opening Balance</th></tr></thead><tbody id="partyRows"></tbody></table></div></div></section>
-<section id="bank" class="page"><div class="heading"><div><h1>Cash & Bank Voucher</h1><p>नगद तथा बैंक कारोबार</p></div></div><div class="panel"><form id="bankForm"><div class="grid"><div><label>Account</label><select id="account"><option>Cash</option><option>Bank</option></select></div><div><label>Voucher Type</label><select id="vtype"><option>Deposit</option><option>Withdrawal</option><option>Payment</option><option>Receipt</option></select></div><div><label>Date (BS)</label><div class="date-field"><input id="bdate" class="bs-date" type="text" required><button type="button" class="calendar-btn" data-calendar="bdate">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Amount (NPR)</label><input id="bamount" type="number" min="1" required step="1"></div><div><label>Description</label><input id="bdesc"></div></div><button class="primary">Save Voucher</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Account</th><th>Voucher</th><th>Date</th><th>Amount</th><th>Description</th><th>Admin</th></tr></thead><tbody id="bankRows"></tbody></table></div></div>
-<div class="panel" style="margin-top:14px"><h3>＋ वास्तविक खर्च दर्ता</h3><form id="expenseForm"><div class="grid"><div><label>खर्चको प्रकार</label><select id="expenseCategory"><option>Bank Deposit</option><option>Driver भत्ता</option><option>बिजुली</option><option>पानी</option><option>Internet</option><option>भाडा</option><option>ज्याला</option><option>सामान खरिद</option><option>ढुवानी</option><option>अन्य</option></select></div><div><label>कुन खाताबाट तिरियो?</label><select id="expenseAccount"><option>Cash</option><option>Bank</option></select></div><div><label>मिति (वि.सं.)</label><div class="date-field"><input id="expenseDate" class="bs-date" type="text" required><button type="button" class="calendar-btn" data-calendar="expenseDate">▦</button></div></div><div><label>रकम (NPR)</label><input id="expenseAmount" type="number" min="1" step="1" required></div><div><label>विवरण</label><input id="expenseDesc"></div></div><button class="primary">खर्च सुरक्षित गर्नुहोस्</button></form>
-<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>मिति</th><th>प्रकार</th><th>खाता</th><th>विवरण</th><th>रकम</th><th>Admin</th></tr></thead><tbody id="expenseRows"></tbody></table></div></div></section>
-<section id="reports" class="page"><div class="heading"><div><h1>Reports & Search</h1><p>Party वा reference number बाट खोज्नुहोस्</p></div></div><div class="panel"><label>Search Party / Check / Slip Number</label><input id="search" placeholder="नाम वा नम्बर लेख्नुहोस्"><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Party</th><th>Amount</th><th>Remarks</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+
+</section>
+<section id="entry" class="page"><div class="heading"><div><h1>Cash / Check Entry</h1><p>नयाँ कारोबार दर्ता गर्नुहोस्</p></div></div><div class="panel"><form id="entryForm"><div class="grid"><div><label>Entry Type</label><select id="type"><option>Cash</option><option>Check</option><option>Slip</option><option>QR</option></select></div><div><label>मिति (वि.सं.)</label><div class="date-field"><input id="date" class="bs-date" type="text" placeholder="२०८३-०९-०२" required><button type="button" class="calendar-btn" data-calendar="date">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Party Name</label><input id="party" required></div><div><label>Phone</label><input id="phone"></div><div><label>Address</label><input id="address"></div><div><label id="numLabel">Check Number</label><input id="number"></div><div id="issuerWrap" style="display:none"><label>Slip कसले काटेको हो?</label><input id="issuer"></div><div><label>Amount (NPR)</label><input id="amount" type="number" min="0" step="1" required></div><div><label>Remarks</label><input id="remarks"></div></div><button class="primary">Save Entry</button></form></div><div class="panel" style="margin-top:14px"><h3>Entry Records</h3><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Type</th><th>Number</th><th>Party</th><th>Amount</th></tr></thead><tbody id="entryRows"></tbody></table></div></div></section>
+<section id="slips" class="page"><div class="heading"><div><h1>Slip Records & Collection</h1><p>Slip उठेको र संकलन भएको रकम</p></div></div><div class="panel"><form id="collectionForm"><div class="grid"><div><label>Slip Number</label><input id="slipNo" required></div><div><label>Collection Date (BS)</label><div class="date-field"><input id="collectDate" class="bs-date" type="text" required placeholder="२०८३-०९-०२"><button type="button" class="calendar-btn" data-calendar="collectDate">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Received Amount (NPR)</label><input id="received" type="number" min="0" step="1" required></div><div><label>Received By</label><input id="receivedBy"></div></div><button class="primary">Save Collection</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Slip No.</th><th>Party</th><th>Issued</th><th>Received</th><th>Balance</th><th>Status</th><th>Admin</th></tr></thead><tbody id="slipRows"></tbody></table></div><h3 style="margin-top:16px">Collection History</h3><div class="tablewrap"><table><thead><tr><th>Slip No.</th><th>Date</th><th>Amount</th><th>Received By</th><th>Admin</th></tr></thead><tbody id="collectionRows"></tbody></table></div></div></section>
+<section id="parties" class="page"><div class="heading"><div><h1>Party Setup</h1><p>पार्टी विवरण राख्नुहोस्</p></div></div><div class="panel"><form id="partyForm"><div class="grid"><div><label>Party Name</label><input id="pname" required></div><div><label>Phone</label><input id="pphone"></div><div><label>Address</label><input id="paddress"></div><div><label>Opening Balance (NPR)</label><input id="opening" type="number" value="0" step="1"></div></div><button class="primary">Save Party</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Party</th><th>Phone</th><th>Address</th><th>Opening Balance</th></tr></thead><tbody id="partyRows"></tbody></table></div></div></section>
+<section id="bank" class="page"><div class="heading"><div><h1>Cash & Bank Voucher</h1><p>नगद तथा बैंक कारोबार</p></div></div><div class="panel"><h3>Opening Cash Balance</h3><div class="grid"><div><label>Opening Cash in Counter (NPR)</label><input id="openingCash" type="number" min="0" step="1" value="0"></div></div><button type="button" class="primary" id="saveOpeningCash">Save Opening Cash</button></div><div class="panel" style="margin-top:14px"><form id="bankForm"><div class="grid"><div><label>Account</label><select id="account"><option>Cash</option><option>Bank</option></select></div><div><label>Voucher Type</label><select id="vtype"><option>Deposit</option><option>Withdrawal</option><option>Payment</option><option>Receipt</option></select></div><div><label>Date (BS)</label><div class="date-field"><input id="bdate" class="bs-date" type="text" required><button type="button" class="calendar-btn" data-calendar="bdate">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Amount (NPR)</label><input id="bamount" type="number" min="0" required step="1"></div><div><label>Description</label><input id="bdesc"></div></div><button class="primary">Save Voucher</button></form></div><div class="panel" style="margin-top:14px"><div class="tablewrap"><table><thead><tr><th>Account</th><th>Voucher</th><th>Date</th><th>Amount</th><th>Description</th><th>Admin</th></tr></thead><tbody id="bankRows"></tbody></table></div></div></section>
+<section id="reports" class="page"><div class="heading"><div><h1>Reports & Search</h1><p>Search transactions and download complete Excel reports</p></div></div><div class="panel">
+<div class="grid"><div><label>Start Date (BS)</label><div class="date-field"><input id="reportFrom" class="bs-date" type="text" placeholder="YYYY-MM-DD"><button type="button" class="calendar-btn" data-calendar="reportFrom">▦</button></div></div>
+<div><label>End Date (BS)</label><div class="date-field"><input id="reportTo" class="bs-date" type="text" placeholder="YYYY-MM-DD"><button type="button" class="calendar-btn" data-calendar="reportTo">▦</button></div></div>
+<div><label>Search</label><input id="search" placeholder="Party, reference, bank or description"></div>
+<div><label>Bank / Account</label><select id="reportBank"><option value="">All Accounts</option></select></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="primary" id="exportExcel" type="button">Download Excel Report</button><button class="secondary" id="clearReport" type="button">Clear Filters</button></div>
+<div class="cards" style="margin-top:14px"><div class="card cblue"><div class="label">Sales / Entries</div><div class="value" id="repSales">रु ०</div></div><div class="card cgreen"><div class="label">Income / Collections</div><div class="value" id="repIncome">रु ०</div></div><div class="card cred"><div class="label">Expenses / Payments</div><div class="value" id="repExpense">रु ०</div></div><div class="card cpurple"><div class="label">Bank Deposits</div><div class="value" id="repDeposit">रु ०</div></div><div class="card cgold"><div class="label">Bank Withdrawals</div><div class="value" id="repWithdraw">रु ०</div></div></div>
+<div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Date (BS)</th><th>Type</th><th>Reference</th><th>Party / Account</th><th>Amount</th><th>Description</th></tr></thead><tbody id="reportRows"></tbody></table></div><p class="muted" id="reportCount"></p></div></section>
 <section id="receipts" class="page"><div class="heading"><div><h1>Receipts</h1><p>Receipt तयार गर्नुहोस्</p></div></div><div class="panel"><form id="receiptForm"><div class="grid"><div><label>Party</label><input id="rparty" required></div><div><label>Date (BS)</label><div class="date-field"><input id="rdate" class="bs-date" type="text" required><button type="button" class="calendar-btn" data-calendar="rdate">▦</button></div><div class="date-hint">नेपाली पात्रोबाट मिति छान्नुहोस्</div></div><div><label>Receipt Number</label><input id="rno" required></div><div><label>Amount (NPR)</label><input id="ramount" type="number" required step="1"></div></div><button class="primary">Create Receipt</button></form><div id="receiptPreview"></div><h3 style="margin-top:16px">Receipt History</h3><div class="tablewrap"><table><thead><tr><th>Receipt No.</th><th>Date</th><th>Party</th><th>Amount</th><th>Admin</th></tr></thead><tbody id="receiptRows"></tbody></table></div></div></section>
-<section id="users" class="page"><div class="heading"><div><h1>Users & Permissions</h1><p>प्रयोगकर्ता व्यवस्थापन</p></div></div><div class="panel"><b>Main Admin: Arjun</b><p class="muted">यो GitHub launch preview मा वास्तविक Login र Staff permission सुरक्षा लागू गरिएको छैन। त्यसका लागि सुरक्षित Backend चाहिन्छ।</p></div></section>
-<section id="backup" class="page"><div class="heading"><div><h1>Backup / Restore</h1><p>यो ब्राउजरको demo data सुरक्षित गर्नुहोस्</p></div></div><div class="panel"><button class="primary" id="backupBtn">Download JSON Backup</button><label>Restore JSON Backup</label><input type="file" id="restoreFile" accept=".json"></div></section>
+<section id="users" class="page"><div class="heading"><div><h1>Users & Permissions</h1><p>प्रयोगकर्ता व्यवस्थापन</p></div></div><div class="panel"><b>Main Admin: Arjun</b></div></section>
+<section id="backup" class="page"><div class="heading"><div><h1>Backup / Restore</h1><p>JSON Backup वा ZIP भित्र राखिएको JSON Backup Restore गर्नुहोस्</p></div></div><div class="panel"><button class="primary" id="backupBtn" type="button">Download JSON Backup</button><label for="restoreFile">Choose Backup File (JSON or ZIP)</label><input type="file" id="restoreFile" accept=".json,.zip,application/json,application/zip"><button class="primary" id="restoreUploadBtn" type="button">Upload & Restore Backup</button><p id="restoreStatus" class="muted" role="status">JSON backup वा JSON backup समावेश भएको ZIP छान्नुहोस्।</p></div></section>
 </main></div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=id=>document.getElementById(id), keys=['entries','parties','collections','vouchers','receipts','expenses'];
+(() => {
+  const SUPABASE_URL = "https://ddfyejhrtpazraiprcom.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_kEdlWXf-pSIIJM2Al28bAg_BgeMd_la";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  window.agSupabase = client;
+  const form = document.getElementById('agLoginForm');
+  const message = document.getElementById('agLoginMessage');
+  const button = document.getElementById('agLoginButton');
+  const gate = document.getElementById('agLoginGate');
+  const setMessage = (text) => { message.textContent = text; };
+  async function verifySession(session) {
+    if (!session) {
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+      return;
+    }
+    // Verify against both role sources. The current schema has profiles and user_roles.
+    const [{ data: profile, error: profileError }, { data: roleRow, error: roleError }] = await Promise.all([
+      client.from('profiles').select('full_name,role,is_active').eq('id', session.user.id).maybeSingle(),
+      client.from('user_roles').select('role').eq('user_id', session.user.id).maybeSingle()
+    ]);
+    const profileAdmin = !profileError && profile && profile.role === 'admin' && profile.is_active === true;
+    const roleAdmin = !roleError && roleRow && roleRow.role === 'admin';
+    if (!profileAdmin && !roleAdmin) {
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+      const detail = profileError?.message || roleError?.message || 'profiles र user_roles मा admin भूमिका भेटिएन';
+      setMessage('Admin अनुमति जाँच भएन: ' + detail);
+      await client.auth.signOut();
+      return;
+    }
+    document.getElementById('agAdminName').textContent = profile?.full_name || 'Admin';
+    gate.style.display = 'none';
+    document.body.classList.add('ag-authenticated');
+    if (typeof window.initAgCloud === 'function') await window.initAgCloud();
+  }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = 'Logging in...';
+    setMessage('');
+    const email = document.getElementById('agLoginEmail').value.trim();
+    const password = document.getElementById('agLoginPassword').value;
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    if (error) {
+      setMessage('Login भएन: Email वा Password जाँच गर्नुहोस्।');
+      button.disabled = false;
+      button.textContent = 'Login';
+      return;
+    }
+    await verifySession(data.session);
+    button.disabled = false;
+    button.textContent = 'Login';
+  });
+  document.getElementById('agSignOut').addEventListener('click', async () => {
+    await client.auth.signOut();
+    document.body.classList.remove('ag-authenticated');
+    gate.style.display = 'grid';
+    form.reset();
+    setMessage('Logout भयो।');
+  });
+  client.auth.getSession().then(({data}) => verifySession(data.session));
+  client.auth.onAuthStateChange((_event, session) => {
+    if (!session) {
+      document.body.classList.remove('ag-authenticated');
+      gate.style.display = 'grid';
+    }
+  });
+})();
+</script>
+
+<script>
+const $=id=>document.getElementById(id), keys=['entries','parties','collections','vouchers','receipts'];
 const load=k=>{try{return JSON.parse(localStorage.getItem('ag_'+k)||'[]')}catch{return []}};
-// Preserve all existing browser records. Never clear user data on launch.
-let entries=load('entries'),parties=load('parties'),collections=load('collections'),vouchers=load('vouchers'),receipts=load('receipts'),expenses=load('expenses');
-let openingCash=Number(localStorage.getItem('ag_openingCash')||0),openingBank=Number(localStorage.getItem('ag_openingBank')||0);
+let entries=load('entries'),parties=load('parties'),collections=load('collections'),vouchers=load('vouchers'),receipts=load('receipts');
+let openingCash=Number(localStorage.getItem('ag_openingCash')||0);
+let agCloudReady=false, agCloudSaving=Promise.resolve();
 const money=n=>'रु '+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){const data={entries,parties,collections,vouchers,receipts,expenses};for(const k of keys)localStorage.setItem('ag_'+k,JSON.stringify(data[k]));render()}
+async function save(){
+  const data={entries,parties,collections,vouchers,receipts,openingCash};
+  for(const k of keys)localStorage.setItem('ag_'+k,JSON.stringify(data[k]));
+  render();
+  if(!agCloudReady || !window.agSupabase) return;
+  agCloudSaving=agCloudSaving.then(async()=>{
+    const {data:{user},error:userError}=await window.agSupabase.auth.getUser();
+    if(userError || !user) throw new Error('Login आवश्यक छ।');
+    const row={setting_key:'app_state',setting_value:data,updated_by:user.id,updated_at:new Date().toISOString()};
+    const {error}=await window.agSupabase.from('accounting_settings').upsert(row,{onConflict:'setting_key'});
+    if(error) throw error;
+    let note=$('agCloudStatus'); if(note) note.textContent='☁ Cloud मा सुरक्षित भयो';
+  }).catch(err=>{
+    let note=$('agCloudStatus'); if(note) note.textContent='Cloud Save भएन: '+(err.message||'समस्या');
+    console.error('ARJUN GROUP cloud save:',err);
+  });
+  return agCloudSaving;
+}
+window.initAgCloud = async function initAgCloud(){
+  const note=$('agCloudStatus');
+  try{
+    const {data:{session}}=await window.agSupabase.auth.getSession();
+    if(!session) return;
+    const {data:remote,error}=await window.agSupabase.from('accounting_settings').select('setting_value').eq('setting_key','app_state').maybeSingle();
+    if(error) throw error;
+    if(remote && remote.setting_value && typeof remote.setting_value==='object'){
+      for(const k of keys){
+        const v=remote.setting_value[k];
+        if(Array.isArray(v)){ if(k==='entries') entries=v; else if(k==='parties') parties=v; else if(k==='collections') collections=v; else if(k==='vouchers') vouchers=v; else if(k==='receipts') receipts=v; }
+        if(k==='entries' && Number.isFinite(Number(remote.setting_value.openingCash))) openingCash=Number(remote.setting_value.openingCash);
+      }
+    } else {
+      const localHasData=keys.some(k=>load(k).length>0);
+      if(localHasData){
+        const user=session.user;
+        const {error:insertError}=await window.agSupabase.from('accounting_settings').insert({
+          setting_key:'app_state',setting_value:{entries,parties,collections,vouchers,receipts},updated_by:user.id
+        });
+        if(insertError) throw insertError;
+      }
+    }
+    agCloudReady=true;
+    for(const k of keys) localStorage.setItem('ag_'+k,JSON.stringify(k==='entries'?entries:k==='parties'?parties:k==='collections'?collections:k==='vouchers'?vouchers:receipts));
+    localStorage.setItem('ag_openingCash',String(openingCash));
+    render();
+    if(note) note.textContent='☁ Cloud Database जोडियो (Admin)';
+  }catch(err){
+    if(note) note.textContent='Cloud Database समस्या: '+(err.message||'जडान भएन');
+    console.error('ARJUN GROUP cloud init:',err);
+  }
+}
 function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===id))}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.go)));
@@ -74,42 +227,95 @@ function addParty(name,phone,address){let p=parties.find(x=>x.name.toLowerCase()
 $('entryForm').addEventListener('submit',e=>{e.preventDefault();let x={type:$('type').value,date:$('date').value,party:$('party').value.trim(),phone:$('phone').value,address:$('address').value,number:$('number').value.trim(),issuer:$('issuer').value,amount:+$('amount').value,remarks:$('remarks').value};if(x.type==='Slip'&&!x.issuer){alert('Slip काट्ने व्यक्तिको नाम राख्नुहोस्');return}addParty(x.party,x.phone,x.address);entries.push(x);e.target.reset();$('issuerWrap').style.display='none';save()});
 $('partyForm').addEventListener('submit',e=>{e.preventDefault();let name=$('pname').value.trim();if(parties.some(p=>p.name.toLowerCase()===name.toLowerCase())){alert('यो Party पहिले नै छ');return}parties.push({name,phone:$('pphone').value,address:$('paddress').value,opening:+$('opening').value});e.target.reset();save()});
 $('collectionForm').addEventListener('submit',e=>{e.preventDefault();let no=$('slipNo').value.trim(),s=entries.find(x=>x.type==='Slip'&&x.number===no);if(!s){alert('Slip Number भेटिएन');return}let prev=collections.filter(c=>c.slipNo===no).reduce((a,c)=>a+ +c.amount,0),amt=+$('received').value;if(prev+amt>+s.amount){alert('रकम बाँकीभन्दा बढी भयो');return}collections.push({slipNo:no,date:$('collectDate').value,amount:amt,by:$('receivedBy').value});e.target.reset();save()});
-$('bankForm').addEventListener('submit',e=>{e.preventDefault();let v={account:$('account').value,type:$('vtype').value,date:$('bdate').value,amount:+$('bamount').value,desc:$('bdesc').value};if(v.amount<=0){alert('रकम शून्यभन्दा बढी हुनुपर्छ');return}if(v.type==='Deposit'&&v.account!=='Bank'){alert('Cash बाट Bank मा जम्मा गर्न Account मा Bank छान्नुहोस्।');return}if(v.type==='Withdrawal'&&v.account!=='Bank'){alert('Bank बाट Cash निकाल्न Account मा Bank छान्नुहोस्।');return}vouchers.push(v);e.target.reset();save()});
-$('openingForm').addEventListener('submit',e=>{e.preventDefault();openingCash=Number($('openingCashInput').value||0);openingBank=Number($('openingBankInput').value||0);localStorage.setItem('ag_openingCash',String(openingCash));localStorage.setItem('ag_openingBank',String(openingBank));render();alert('Opening Balance सुरक्षित भयो')});
-$('expenseForm').addEventListener('submit',e=>{e.preventDefault();expenses.push({category:$('expenseCategory').value,account:$('expenseAccount').value,date:$('expenseDate').value,amount:+$('expenseAmount').value,desc:$('expenseDesc').value});e.target.reset();save()});
-function report(){let q=($('search')?.value||'').toLowerCase();$('reportRows').innerHTML=entries.filter(x=>[x.party,x.number,x.type].join(' ').toLowerCase().includes(q)).map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.number)}</td><td>${esc(x.party)}</td><td>${money(x.amount)}</td><td>${esc(x.remarks)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">रेकर्ड भेटिएन</td></tr>'}
-$('search').addEventListener('input',report);
+$('bankForm').addEventListener('submit',e=>{e.preventDefault();vouchers.push({account:$('account').value,type:$('vtype').value,date:$('bdate').value,amount:+$('bamount').value,desc:$('bdesc').value});e.target.reset();save()});
+$('saveOpeningCash').addEventListener('click',()=>{openingCash=Math.max(0,Math.trunc(Number($('openingCash').value)||0));localStorage.setItem('ag_openingCash',String(openingCash));save()});
+function todayBS(){return $('date')?.value||$('bdate')?.value||$('collectDate')?.value||''}
+function reportRowsData(){
+ const today=todayBS(),from=$('reportFrom').value.trim()||today,to=$('reportTo').value.trim()||today,q=$('search').value.trim().toLowerCase(),bank=$('reportBank').value;
+ const inRange=o=>{const d=String(o.date||'');return (!from||d>=from)&&(!to||d<=to)};
+ const match=o=>!q||[o.party,o.number,o.type,o.account,o.desc,o.remarks,o.slipNo,o.by,o.no].join(' ').toLowerCase().includes(q);
+ const rows=[
+ ...entries.filter(o=>inRange(o)&&match(o)).map(o=>({date:o.date,type:o.type,ref:o.number,party:o.party,amount:+o.amount||0,desc:o.remarks||''})),
+ ...collections.filter(o=>inRange(o)&&match(o)).map(o=>({date:o.date,type:'Collection',ref:o.slipNo,party:o.by,amount:+o.amount||0,desc:'Slip collection'})),
+ ...receipts.filter(o=>inRange(o)&&match(o)).map(o=>({date:o.date,type:'Receipt',ref:o.no,party:o.party,amount:+o.amount||0,desc:'Receipt'})),
+ ...vouchers.filter(o=>inRange(o)&&match(o)&&(!bank||o.account===bank)).map(o=>({date:o.date,type:o.type,ref:'',party:o.account,amount:+o.amount||0,desc:o.desc||''}))
+ ].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ return {rows,from,to};
+}
+function report(){
+ const {rows}=reportRowsData(),sum=a=>a.reduce((n,x)=>n+x.amount,0);
+ $('repSales').textContent=money(sum(rows.filter(r=>['Cash','Check','Slip','QR'].includes(r.type))));
+ $('repIncome').textContent=money(sum(rows.filter(r=>/collection|receipt/i.test(r.type))));
+ $('repExpense').textContent=money(sum(rows.filter(r=>/payment|expense/i.test(r.type))));
+ $('repDeposit').textContent=money(sum(rows.filter(r=>/deposit/i.test(r.type))));
+ $('repWithdraw').textContent=money(sum(rows.filter(r=>/withdrawal/i.test(r.type))));
+ $('reportRows').innerHTML=rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.type)}</td><td>${esc(r.ref)}</td><td>${esc(r.party)}</td><td>${money(r.amount)}</td><td>${esc(r.desc)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No transactions found</td></tr>';
+ $('reportCount').textContent='Transactions: '+rows.length;
+ const sel=$('reportBank'),prev=sel.value,accounts=[...new Set(vouchers.map(v=>v.account).filter(Boolean))];
+ sel.innerHTML='<option value="">All Accounts</option>'+accounts.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');sel.value=accounts.includes(prev)?prev:'';
+}
+['search','reportFrom','reportTo','reportBank'].forEach(id=>$(id).addEventListener('input',report));
+$('clearReport').addEventListener('click',()=>{$('search').value='';$('reportFrom').value='';$('reportTo').value='';$('reportBank').value='';report()});
+$('exportExcel').addEventListener('click',()=>{
+ const {rows,from,to}=reportRowsData();
+ if(!window.XLSX){alert('Excel export library load भएन। Internet जाँच गरेर फेरि प्रयास गर्नुहोस्।');return;}
+ const wb=XLSX.utils.book_new(),sheet=(name,data)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),name);
+ sheet('Summary',[['ARJUN GROUP - Transaction Report'],['Start Date (BS)',from||'All'],['End Date (BS)',to||'All'],['Total Transactions',rows.length],['Sales / Entries',rows.filter(r=>['Cash','Check','Slip','QR'].includes(r.type)).reduce((a,r)=>a+r.amount,0)],['Income / Collections',rows.filter(r=>/collection|receipt/i.test(r.type)).reduce((a,r)=>a+r.amount,0)],['Expenses / Payments',rows.filter(r=>/payment|expense/i.test(r.type)).reduce((a,r)=>a+r.amount,0)],['Bank Deposits',rows.filter(r=>/deposit/i.test(r.type)).reduce((a,r)=>a+r.amount,0)],['Bank Withdrawals',rows.filter(r=>/withdrawal/i.test(r.type)).reduce((a,r)=>a+r.amount,0)]]);
+ sheet('All Transactions',[['Date (BS)','Type','Reference','Party / Account','Amount','Description'],...rows.map(r=>[r.date,r.type,r.ref,r.party,r.amount,r.desc])]);
+ sheet('Entries',[['Date (BS)','Type','Reference','Party','Amount','Remarks'],...entries.map(x=>[x.date,x.type,x.number,x.party,x.amount,x.remarks])]);
+ sheet('Collections',[['Date (BS)','Slip No','Amount','Received By'],...collections.map(x=>[x.date,x.slipNo,x.amount,x.by])]);
+ sheet('Receipts',[['Date (BS)','Receipt No','Party','Amount'],...receipts.map(x=>[x.date,x.no,x.party,x.amount])]);
+ sheet('Bank Vouchers',[['Date (BS)','Account','Voucher Type','Amount','Description'],...vouchers.map(x=>[x.date,x.account,x.type,x.amount,x.desc])]);
+ sheet('Parties',[['Party','Phone','Address','Opening Balance'],...parties.map(x=>[x.name,x.phone,x.address,x.opening])]);
+ XLSX.writeFile(wb,'ARJUN_GROUP_Report_'+(from||'All')+'_to_'+(to||'All')+'.xlsx');
+});
 $('receiptForm').addEventListener('submit',e=>{e.preventDefault();let r={party:$('rparty').value,date:$('rdate').value,no:$('rno').value,amount:+$('ramount').value};receipts.push(r);save();$('receiptPreview').innerHTML=`<div class="panel" style="margin-top:14px" id="printReceipt"><h2>ARJUN GROUP · Receipt</h2><p>Receipt No: ${esc(r.no)} | Date: ${esc(r.date)}</p><p>Received from: ${esc(r.party)}</p><h2>${money(r.amount)}</h2><button class="secondary" onclick="window.print()">Print / Save PDF</button></div>`});
-$('backupBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({entries,parties,collections,vouchers,receipts,expenses,openingCash,openingBank},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ARJUN_GROUP_backup.json';a.click();URL.revokeObjectURL(a.href)});
-$('restoreFile').addEventListener('change',async e=>{try{let d=JSON.parse(await e.target.files[0].text());entries=d.entries||[];parties=d.parties||[];collections=d.collections||[];vouchers=d.vouchers||[];receipts=d.receipts||[];expenses=d.expenses||[];openingCash=Number(d.openingCash||0);openingBank=Number(d.openingBank||0);localStorage.setItem('ag_openingCash',String(openingCash));localStorage.setItem('ag_openingBank',String(openingBank));save();alert('Backup restored')}catch{alert('Invalid backup file')}});
-function render(){let slips=entries.filter(x=>x.type==='Slip'),remain=slips.reduce((s,x)=>s+ +x.amount,0)-collections.reduce((s,x)=>s+ +x.amount,0),cashEntries=entries.filter(x=>x.type==='Cash').reduce((s,x)=>s+Number(x.amount||0),0),total=entries.reduce((s,x)=>s+ +x.amount,0);
-let cash=openingCash+cashEntries,bank=openingBank;
-vouchers.forEach(v=>{let a=Number(v.amount||0);if(v.type==='Deposit'&&v.account==='Bank'){cash-=a;bank+=a}else if(v.type==='Withdrawal'&&v.account==='Bank'){bank-=a;cash+=a}else if(v.type==='Payment'){if(v.account==='Cash')cash-=a;else bank-=a}else if(v.type==='Receipt'){if(v.account==='Cash')cash+=a;else bank+=a}});
-expenses.forEach(x=>{if(x.account==='Cash')cash-=Number(x.amount||0);else bank-=Number(x.amount||0)});
-let totalExpenses=expenses.reduce((s,x)=>s+Number(x.amount||0),0)+vouchers.filter(v=>v.type==='Payment').reduce((s,x)=>s+Number(x.amount||0),0);
+$('backupBtn').addEventListener('click',()=>{let blob=new Blob([JSON.stringify({entries,parties,collections,vouchers,receipts,openingCash},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ARJUN_GROUP_backup.json';a.click();URL.revokeObjectURL(a.href)});
+async function restoreSelectedBackup(){
+ const input=$('restoreFile'),status=$('restoreStatus'),file=input.files&&input.files[0];
+ if(!file){status.textContent='पहिले JSON वा ZIP backup छान्नुहोस्।';return;}
+ try{
+  let jsonText='';
+  if(/\.zip$/i.test(file.name)||file.type==='application/zip'){
+   if(!window.JSZip)throw new Error('ZIP खोल्ने सुविधा लोड भएन। Internet जाँच गरेर फेरि प्रयास गर्नुहोस्।');
+   const archive=await JSZip.loadAsync(file);
+   const candidates=Object.values(archive.files).filter(x=>!x.dir&&/\.json$/i.test(x.name)).sort((a,b)=>{const rank=x=>/backup|arjun/i.test(x.name)?0:1;return rank(a)-rank(b)});
+   if(!candidates.length)throw new Error('यो ZIP भित्र JSON backup भेटिएन। Website को source ZIP होइन, Download JSON Backup बाट बनेको backup ZIP भित्र राखेर छान्नुहोस्।');
+   jsonText=await candidates[0].async('string');
+  }else{jsonText=await file.text();}
+  const d=JSON.parse(jsonText);
+  if(!d||typeof d!=='object'||!Array.isArray(d.entries)&&!Array.isArray(d.parties)&&!Array.isArray(d.vouchers))throw new Error('यो ARJUN GROUP को मान्य backup file होइन।');
+  for(const k of keys)window[k]=Array.isArray(d[k])?d[k]:[];
+  openingCash=Number(d.openingCash)||0;
+  save();render();
+  status.textContent='Backup सफलतापूर्वक Restore भयो।';
+  alert('ARJUN GROUP backup successfully restored.');
+ }catch(err){status.textContent=err.message||'Backup Restore हुन सकेन।';alert(status.textContent);}
+}
+$('restoreUploadBtn').addEventListener('click',restoreSelectedBackup);
+$('restoreFile').addEventListener('change',()=>{$('restoreStatus').textContent=$('restoreFile').files[0]?'File छानियो: '+$('restoreFile').files[0].name+' । अब Upload & Restore Backup थिच्नुहोस्।':'फाइल छानिएको छैन।'});
+function render(){if($('openingCash'))$('openingCash').value=String(openingCash);let slips=entries.filter(x=>x.type==='Slip'),remain=slips.reduce((s,x)=>s+ +x.amount,0)-collections.reduce((s,x)=>s+ +x.amount,0),cash=openingCash+entries.filter(x=>x.type==='Cash').reduce((s,x)=>s+ +x.amount,0)+vouchers.filter(v=>v.account==='Cash'&&v.type==='Receipt').reduce((s,v)=>s+ +v.amount,0)+vouchers.filter(v=>v.account==='Bank'&&v.type==='Withdrawal').reduce((s,v)=>s+ +v.amount,0)-vouchers.filter(v=>v.account==='Cash'&&v.type==='Payment').reduce((s,v)=>s+ +v.amount,0)-vouchers.filter(v=>v.account==='Bank'&&v.type==='Deposit').reduce((s,v)=>s+ +v.amount,0),total=entries.reduce((s,x)=>s+ +x.amount,0);
 $('mChecks').textContent=entries.filter(x=>x.type==='Check').length;$('mCash').textContent=money(cash);$('mTotal').textContent=money(total);$('mParties').textContent=parties.length;$('mRemain').textContent=money(Math.max(0,remain));$('sEntries').textContent=entries.length;$('sParties').textContent=parties.length;$('sRemain').textContent=money(Math.max(0,remain));
-$('openingCashInput').value=openingCash||'';$('openingBankInput').value=openingBank||'';$('cashBalance').textContent=money(cash);$('bankBalance').textContent=money(bank);$('expenseTotal').textContent=money(totalExpenses);
-$('dashboardExpenseRows').innerHTML=expenses.slice(-6).reverse().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.account)}</td><td>${esc(x.desc)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">अहिलेसम्म खर्च दर्ता छैन</td></tr>';
-$('expenseRows').innerHTML=expenses.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.account)}</td><td>${esc(x.desc)}</td><td>${money(x.amount)}</td><td><button class="tiny" data-edit="expenses" data-i="${i}">Edit</button> <button class="tiny delete" data-del="expenses" data-i="${i}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">अहिलेसम्म खर्च दर्ता छैन</td></tr>';
 let recent=entries.slice(-6).reverse();$('recent').innerHTML=recent.map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.number)}</td><td>${esc(x.party)}</td><td>${money(x.amount)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">अहिलेसम्म कारोबार छैन</td></tr>';
 $('entryRows').innerHTML=entries.map((x,i)=>({x,i})).reverse().map(({x,i})=>`<tr><td>${esc(x.date)}</td><td>${x.type}</td><td>${esc(x.number)}</td><td>${esc(x.party)}</td><td>${money(x.amount)}</td><td><button class="tiny" data-edit="entries" data-i="${i}">Edit</button> <button class="tiny delete" data-del="entries" data-i="${i}">Delete</button></td></tr>`).join('');
 $('partyRows').innerHTML=parties.map((p,i)=>`<tr><td>${esc(p.name)}</td><td>${esc(p.phone)}</td><td>${esc(p.address)}</td><td>${money(p.opening)}</td><td><button class="tiny" data-edit="parties" data-i="${i}">Edit</button> <button class="tiny delete" data-del="parties" data-i="${i}">Delete</button></td></tr>`).join('');
 $('slipRows').innerHTML=slips.map(s=>{let got=collections.filter(c=>c.slipNo===s.number).reduce((a,c)=>a+ +c.amount,0),bal=Math.max(0,+s.amount-got);return `<tr><td>${esc(s.number)}</td><td>${esc(s.party)}</td><td>${money(s.amount)}</td><td>${money(got)}</td><td>${money(bal)}</td><td><span class="pill ${bal===0?'ok':'wait'}">${bal===0?'Completed':got?'Partial':'Pending'}</span></td></tr>`}).join('');
 $('receiptRows').innerHTML=receipts.map((r,i)=>`<tr><td>${esc(r.no)}</td><td>${esc(r.date)}</td><td>${esc(r.party)}</td><td>${money(r.amount)}</td><td><button class="tiny" data-edit="receipts" data-i="${i}">Edit</button> <button class="tiny delete" data-del="receipts" data-i="${i}">Delete</button></td></tr>`).join('');
 $('collectionRows').innerHTML=collections.map((c,i)=>`<tr><td>${esc(c.slipNo)}</td><td>${esc(c.date)}</td><td>${money(c.amount)}</td><td>${esc(c.by)}</td><td><button class="tiny" data-edit="collections" data-i="${i}">Edit</button> <button class="tiny delete" data-del="collections" data-i="${i}">Delete</button></td></tr>`).join('');
-$('bankRows').innerHTML=vouchers.map((v,i)=>`<tr><td>${esc(v.account)}</td><td>${esc(v.type)}</td><td>${esc(v.date)}</td><td>${money(v.amount)}</td><td>${esc(v.desc)}</td><td><button class="tiny" data-edit="vouchers" data-i="${i}">Edit</button> <button class="tiny delete" data-del="vouchers" data-i="${i}">Delete</button></td></tr>`).join('');
+$('bankRows').innerHTML=vouchers.map((v,i)=>`<tr><td>${v.account}</td><td>${v.type}</td><td>${esc(v.date)}</td><td>${money(v.amount)}</td><td>${esc(v.desc)}</td><td><button class="tiny" data-edit="vouchers" data-i="${i}">Edit</button> <button class="tiny delete" data-del="vouchers" data-i="${i}">Delete</button></td></tr>`).join('');
 let types=['Check','Cash','Slip','QR'];$('bars').innerHTML=types.map(t=>{let n=entries.filter(x=>x.type===t).length,p=entries.length?Math.round(n/entries.length*100):0;return `<div class="barrow"><span>${t}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join('');report()}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-del],[data-edit]');if(!b)return;
- const k=b.dataset.del||b.dataset.edit,i=Number(b.dataset.i),data={entries,parties,collections,vouchers,receipts,expenses},o=data[k][i];if(!o)return;
+ const k=b.dataset.del||b.dataset.edit,i=Number(b.dataset.i),data={entries,parties,collections,vouchers,receipts},o=data[k][i];if(!o)return;
  if(b.dataset.del!==undefined){if(confirm('यो रेकर्ड हटाउने?')){data[k].splice(i,1);save()}return}
- const fields={entries:['date','party','number','amount','remarks'],parties:['name','phone','address','opening'],vouchers:['date','amount','desc'],receipts:['date','party','no','amount'],collections:['date','amount','by'],expenses:['date','category','account','amount','desc']};
+ const fields={entries:['date','party','number','amount','remarks'],parties:['name','phone','address','opening'],vouchers:['date','amount','desc'],receipts:['date','party','no','amount'],collections:['date','amount','by']};
  for(const f of (fields[k]||[])){let v=prompt(f,o[f]??'');if(v===null)return;o[f]=['amount','opening'].includes(f)?Number(v):v}
  save();
 });
 
 render();
+initAgCloud();
 </script><script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@meoptimus/nepali-bs-datepicker@2.0.2/dist/js/nepali-datepicker.min.js"></script>
 <script>
